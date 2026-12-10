@@ -216,10 +216,10 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
   .mark{display:none}
   .bar h1{font-size:15px}
   .bar p{display:none}
-  .bar-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin-top:8px}
+  .bar-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;margin-top:8px}
   .saved{grid-column:1/-1;order:0;width:auto;margin:0 0 2px;font-size:11px}
-  .btn{width:100%;height:38px;padding:0 4px;justify-content:center;font-size:12px;gap:3px;border-radius:6px;white-space:nowrap}
-  .btn svg{width:13px;height:13px}
+  .btn{width:100%;height:38px;padding:0 3px;justify-content:center;font-size:11.5px;gap:0;border-radius:6px;white-space:nowrap}
+  .btn svg{display:none}
   .editor{padding:12px 10px 28px}
   .preview{padding:12px 10px 32px}
   .sec-hd h2{font-size:13.5px}
@@ -307,6 +307,8 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     <span class="saved" id="savedTag">已自动保存</span>
     <button class="btn ghost" id="btnSample" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9h16M8 5v14" stroke="currentColor" stroke-width="1.2"/></svg>载入示例</button>
+    <button class="btn ghost" id="btnClear" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9.5 7V5h5v2M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>清空</button>
     <button class="btn ghost" id="btnCopy" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 6H5.5A1.5 1.5 0 0 0 4 7.5V17" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>复制表格</button>
     <button class="btn ghost" id="btnPrint" type="button">
@@ -791,28 +793,107 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
   /* ---------------- 大队全勤指挥组（车牌 + 干部） ---------------- */
   var COMMAND_ORG = {
     '端州大队': {
-      plates: ['粤H05767', '粤HKH121'],
+      plates: ['粤H05767 指挥车', '粤HKH121 指挥车'],
       officers: [
         { name: '瞿千力', phone: '13827593909' },
         { name: '洪裕旺', phone: '13824614620' },
         { name: '陈恒贤', phone: '13922636119' },
         { name: '喻航', phone: '13560906119' }
       ]
+    },
+    '鼎湖大队': {
+      plates: ['粤X1710应急 指挥车'],
+      officers: [
+        { name: '韩松宾', phone: '13822695119' },
+        { name: '马犇', phone: '18816710777' },
+        { name: '邓瑞乐', phone: '13929817953' },
+        { name: '杨云虎', phone: '13822691423' }
+      ]
+    },
+    '高要大队': {
+      plates: ['粤HBD911 指挥车', '粤X1719应急 指挥车'],
+      officers: [
+        { name: '朱锐', phone: '13580619119' },
+        { name: '龙宇', phone: '13929999595' },
+        { name: '张剑锋', phone: '13580611667' },
+        { name: '陈代钏', phone: '13822280113' },
+        { name: '吴剑波', phone: '13827518119' }
+      ]
+    },
+    '四会大队': {
+      plates: ['粤HKG070 指挥车'],
+      officers: [
+        { name: '刘宇辉', phone: '13929857999' },
+        { name: '龚鑫', phone: '13929801812' },
+        { name: '易宗发', phone: '13822602003' },
+        { name: '温辰宗', phone: '13509983119' }
+      ]
+    },
+    '封开大队': {
+      plates: ['粤X1721应急 指挥车'],
+      officers: [
+        { name: '黄文孝', phone: '13822656949' },
+        { name: '何强', phone: '13824636119' },
+        { name: '胡怀', phone: '13902334229' }
+      ]
+    },
+    '德庆大队': {
+      plates: ['粤X7047 指挥消防车'],
+      officers: [
+        { name: '程诚', phone: '13824637575' },
+        { name: '方以', phone: '13560928089' },
+        { name: '雷奕刚', phone: '13822601004' },
+        { name: '吴金', phone: '13822638508' }
+      ]
+    },
+    '怀集大队': {
+      plates: ['粤X1716应急 指挥车', '粤X1717应急 指挥车'],
+      officers: [
+        { name: '李鑫', phone: '13827575119' },
+        { name: '陈灿', phone: '13509987928' },
+        { name: '彭飞', phone: '13760923119' },
+        { name: '陈瀚', phone: '13822668356' }
+      ]
+    },
+    '广宁大队': {
+      plates: ['粤X1703应急 前突指挥车'],
+      officers: [
+        { name: '布凯立', phone: '13827553878' },
+        { name: '陈锐星', phone: '13827528119' },
+        { name: '伍志科', phone: '13929820632' },
+        { name: '刘晓锐', phone: '13560926119' }
+      ]
+    },
+    '高新大队': {
+      plates: ['粤X1715应急 前突指挥车'],
+      officers: [
+        { name: '吴国友', phone: '13929851819' },
+        { name: '曾兰兰', phone: '13822630993' },
+        { name: '杨绪强', phone: '13929856119' },
+        { name: '谭亮', phone: '13560928554' }
+      ]
     }
   };
   function cmdInfo(dui) { return COMMAND_ORG[dui] || { plates: [], officers: [] }; }
+
+  /* 全勤指挥部（支队全勤）车辆 + 干部 */
+  var STAFF_ORG = {
+    plates: ['粤X1708应急 通信器材运输车', '粤X8896应急 通信前突指挥车', '粤X7045应急 通信指挥车', '粤X8903应急 通信指挥方舱车'],
+    officers: [
+      { name: '贺勇', phone: '13922268452' },
+      { name: '丘永达', phone: '13822606119' }
+    ]
+  };
   function cmdOfficerLine(o) { return '带队干部：' + o.name + (o.phone ? ' ' + o.phone : ''); }
   function commandBlock(dui) {
     dui = dui || DADUI_LIST[0];
-    var info = cmdInfo(dui);
+    // 默认全不选：车牌、干部都靠下面的按钮点选
     return {
       dadui: dui,
       name: dui + '全勤指挥组',
-      people: info.officers.length ? String(info.officers.length) : '',
-      note: info.officers.map(cmdOfficerLine).join('\n'),
-      vehicles: info.plates.length
-        ? info.plates.map(function (d) { return { desc: d, status: '到场' }; })
-        : [{ desc: '', status: '到场' }]
+      people: '',
+      note: '',
+      vehicles: [{ desc: '', status: '到场' }]
     };
   }
 
@@ -1018,10 +1099,13 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     var card = el('div', 'blk');
     var uid = 'b' + (++blockSeq);
     var isCmd = !!opts.isCommand;
+    var orgInfo = opts.orgInfo || null;          // 全勤指挥部：固定的车辆/干部池
+    var pickOfficer = isCmd || !!orgInfo;        // 有“干部多选”按块的块
+    function infoOf() { return orgInfo || cmdInfo(blk.dadui); }
 
     // 本块的车辆候选池（队站块按队站生成，指挥组按该大队指挥组车牌生成）
     var vhList = null;
-    if (!opts.hideDadui || isCmd) {
+    if (!opts.hideDadui || isCmd || orgInfo) {
       vhList = document.createElement('datalist');
       vhList.id = 'vh_' + uid;
       document.body.appendChild(vhList);
@@ -1080,7 +1164,6 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       blk.name = nameIn.value;
       if (!isCmd) {
         updateOfficers();
-        autoLoadVehicles(false);
         fillVehList();
         renderVehPick();
       }
@@ -1103,13 +1186,11 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
           return;
         }
         nameIn.style.display = 'none';
-        var prev = blk.name;
         blk.name = v;
         nameIn.value = v;
         updateOfficers();
         fillVehList();
         renderVehPick();
-        if (v) autoLoadVehicles(v !== prev);
         schedulePreview();
       });
     } else if (opts.hideDadui) {
@@ -1152,9 +1233,9 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 
     // 指挥组：干部多选（只列本大队指挥组干部）
     var chips = null;
-    if (isCmd) {
+    if (pickOfficer) {
       var chipRow = el('div', 'chip-wrap');
-      chipRow.appendChild(el('span', 'off-lab', '指挥组干部（可多选）'));
+      chipRow.appendChild(el('span', 'off-lab', orgInfo ? '指挥部干部（可多选）' : '指挥组干部（可多选）'));
       chips = el('div', 'chips');
       chipRow.appendChild(chips);
       card.appendChild(chipRow);
@@ -1249,9 +1330,9 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 
     // 点选车辆（指挥组=该大队指挥车；队站=本站车辆），手机上比下拉列表好按
     var vehPick = null, vehPickChips = null, vehPickLab = null;
-    if (!opts.hideDadui || isCmd) {
+    if (!opts.hideDadui || isCmd || orgInfo) {
       vehPick = el('div', 'chip-wrap');
-      vehPickLab = el('span', 'off-lab', isCmd ? '指挥车辆' : '本站车辆');
+      vehPickLab = el('span', 'off-lab', orgInfo ? '指挥部车辆' : (isCmd ? '指挥车辆' : '本站车辆'));
       vehPickChips = el('div', 'chips');
       vehPick.appendChild(vehPickLab);
       vehPick.appendChild(vehPickChips);
@@ -1263,6 +1344,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       return m ? m[0] : s;
     }
     function pickList() {
+      if (orgInfo) return orgInfo.plates;
       if (isCmd) return cmdInfo(blk.dadui).plates;
       var st = stationIn(blk.dadui || state.data.lastDadui, blk.name);
       return st ? st.vehicles : [];
@@ -1272,7 +1354,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       var list = pickList();
       if (!list.length) { vehPick.style.display = 'none'; return; }
       vehPick.style.display = '';
-      vehPickLab.textContent = (isCmd ? '指挥组车辆 ' : '本站车辆 ') + list.length + ' 台 · 点一下增删';
+      vehPickLab.textContent = (orgInfo ? '指挥部车辆 ' : (isCmd ? '指挥组车辆 ' : '本站车辆 ')) + list.length + ' 台 · 点一下增删';
       vehPickChips.innerHTML = '';
       list.forEach(function (d) {
         var on = (blk.vehicles || []).some(function (v) { return String(v.desc || '') === d; });
@@ -1357,10 +1439,10 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     }
     function renderChips() {
       if (!chips) return;
-      var list = cmdInfo(blk.dadui).officers;
+      var list = infoOf().officers;
       chips.innerHTML = '';
       if (!list.length) {
-        chips.appendChild(el('span', 'chip-empty', '该大队暂无指挥组干部名单，可直接在下方备注填写'));
+        chips.appendChild(el('span', 'chip-empty', (orgInfo ? '暂无指挥部干部名单' : '该大队暂无指挥组干部名单') + '，可直接在下方备注填写'));
         return;
       }
       list.forEach(function (o) {
@@ -1377,25 +1459,28 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
           setNoteLines(lines);
           b.className = 'chip' + (idx >= 0 ? '' : ' on');
           b.setAttribute('aria-pressed', idx >= 0 ? 'false' : 'true');
+          // 人数跟着点选的干部数走，一个不选就是空
+          var on = chips.querySelectorAll('.chip.on').length;
+          blk.people = on ? String(on) : '';
+          if (pplIn) pplIn.value = blk.people;
+          schedulePreview();
         });
         chips.appendChild(b);
       });
     }
     function applyCmdDadui() {
-      var info = cmdInfo(blk.dadui);
       blk.name = blk.dadui + '全勤指挥组';
       nameIn.value = blk.name;
-      blk.people = info.officers.length ? String(info.officers.length) : '';
-      if (pplIn) pplIn.value = blk.people;
-      blk.vehicles = info.plates.length
-        ? info.plates.map(function (d) { return { desc: d, status: '到场' }; })
-        : [{ desc: '', status: '到场' }];
+      // 换大队一律回到未选状态
+      blk.people = '';
+      if (pplIn) pplIn.value = '';
+      blk.vehicles = [{ desc: '', status: '到场' }];
       renderVehs(false);
       if (vhList) fillVehList();
-      setNoteLines(info.officers.map(cmdOfficerLine));
+      setNoteLines([]);
       renderChips();
     }
-    if (isCmd) renderChips();
+    if (pickOfficer) renderChips();
 
     function updateOfficers() {
       if (!offSel) return;
@@ -1532,22 +1617,16 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
   }
 
   function cleanCmdPlates() {
+    // 只清老草稿里写死的“指挥车/中巴/前突/指挥组”这类没有车牌的脏数据；
+    // 带车牌（含“粤”）的正式条目一律保留
     var bad = /指挥车|中巴|前突|指挥组/;
     ['command', 'staff'].forEach(function (k) {
       var blk = state.data[k];
       if (!blk) return;
       var arr = (blk.vehicles || []).filter(function (v) {
-        return !bad.test(String((v && v.desc) || ''));
+        var s = String((v && v.desc) || '');
+        return !(bad.test(s) && !/粤/.test(s));
       });
-      if (k === 'command') {
-        var info = cmdInfo(blk.dadui);
-        var hasDesc = arr.some(function (v) { return String(v.desc || '').trim(); });
-        if (!hasDesc) {
-          arr = info.plates.length
-            ? info.plates.map(function (d) { return { desc: d, status: '到场' }; })
-            : [{ desc: '', status: '到场' }];
-        }
-      }
       blk.vehicles = arr.length ? arr : [{ desc: '', status: '到场' }];
     });
   }
@@ -1560,6 +1639,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       var isCommand = pair[0] === 'command';
       cmdList.appendChild(buildBlock(blk, {
         isCommand: isCommand,
+        orgInfo: isCommand ? null : STAFF_ORG,
         hideOfficer: true,
         hideDadui: !isCommand,
         namePlaceholder: isCommand ? 'XX大队全勤指挥组' : '全勤指挥部',
@@ -1571,7 +1651,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
             blk.vehicles = [{ desc: '', status: '到场' }];
           }
           renderCmd(); schedulePreview();
-          toast(isCommand ? '已恢复该大队默认指挥组（车牌 + 干部）' : '已清空');
+          toast(isCommand ? '已清空该大队指挥组' : '已清空全勤指挥部');
         }
       }));
     });
@@ -1894,6 +1974,19 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       $('titleIn').value = state.data.title;
       renderTeams(); renderCmd(); renderOthers(); syncLinkageInputs(); refreshPools(); renderPreview();
       toast('已载入示例：' + state.data.lastDadui);
+    });
+
+    // 一键清空：所有下拉、车牌、干部全部回到未选
+    $('btnClear').addEventListener('click', function () {
+      if (!window.confirm('清空当前表？所有已选的大队、队站、车辆、干部都会变成未选。')) return;
+      var dui = state.data.lastDadui || DADUI_LIST[0];
+      var title = state.data.title;
+      state.data = blankData(dui);
+      state.data.title = title || state.data.title;
+      $('titleIn').value = state.data.title;
+      writeJSON(LS_DATA, state.data);
+      renderTeams(); renderCmd(); renderOthers(); syncLinkageInputs(); refreshPools(); renderPreview();
+      toast('已清空，所有选择回到未选');
     });
 
     document.addEventListener('keydown', function (e) {
