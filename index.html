@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d3348">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>力量调派统计 · 录入即出表</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e3a52'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h16' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M12 6v20' stroke='%23e8b04b' stroke-width='2.4'/%3E%3C/svg%3E">
 <style>:root{
@@ -21,6 +24,8 @@
   --song:"宋体",SimSun,"Songti SC",serif;
 }
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.btn,.icon-btn,.add,.add-veh{touch-action:manipulation}
 html,body{margin:0;height:100%}
 body{
   background:var(--bg);color:var(--ink);font-family:var(--ui);
@@ -81,6 +86,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 .blk-hd .name{flex:1 1 auto;min-width:0;font-weight:600}
 .blk-hd .db-sel{flex:1 1 auto;min-width:0;height:30px;font-weight:600;color:var(--brand);font-size:13px}
 .blk>.name{margin-top:8px}
+.st-sel{width:100%;margin-top:8px;height:32px;font-weight:600;color:var(--brand);font-size:13px}
 .ppl{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;font-size:12px;color:var(--muted)}
 .ppl .input{width:62px;height:30px;text-align:center;font-variant-numeric:tabular-nums}
 .blk-ops{display:flex;gap:2px;flex:0 0 auto}
@@ -94,6 +100,16 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 .icon-btn svg{width:14px;height:14px}
 
 .off-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.chip-wrap{display:flex;align-items:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+.chip{
+  height:30px;padding:0 11px;border:1px solid var(--line);border-radius:15px;
+  background:#f8fbfc;color:var(--ink-2);font-family:inherit;font-size:12.5px;cursor:pointer;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.chip:active{transform:scale(.97)}
+.chip-empty{font-size:12px;color:var(--muted);line-height:1.6}
 .off-lab{flex:0 0 auto;font-size:12px;color:var(--muted)}
 .off-sel{flex:1 1 auto;height:30px;font-size:13px;color:var(--brand)}
 .off-sel:disabled{color:var(--muted);background:#fafcfd}
@@ -146,6 +162,8 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 .rep tr.spacer td{border:0;height:8px}
 .empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px}
 .foot-note{margin:10px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.tb-hint{display:none;margin:0 2px 8px;font-size:11.5px;color:var(--muted)}
+.fab{display:none}
 
 /* ---------- toast ---------- */
 .toast{
@@ -156,25 +174,120 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- 窄屏 ---------- */
+/* ---------- 底部操作面板（手机导出兜底） ---------- */
+.mask{position:fixed;inset:0;background:rgba(10,20,28,.45);opacity:0;transition:opacity .18s;z-index:60}
+.mask.on{opacity:1}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;
+  border-radius:14px 14px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateY(104%);transition:transform .22s ease;
+  box-shadow:0 -6px 24px rgba(13,51,72,.2);max-height:80vh;overflow:auto;
+}
+.sheet.on{transform:translateY(0)}
+.sheet-t{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--brand)}
+.sheet-p{margin:0 0 14px;font-size:13.5px;line-height:1.65;color:var(--ink-2);white-space:pre-wrap}
+.sheet-acts{display:flex;flex-direction:column;gap:8px}
+.sheet-acts button{
+  height:46px;border-radius:8px;border:1px solid var(--line);background:#f6f9fb;
+  font-family:inherit;font-size:15px;color:var(--brand);cursor:pointer;
+}
+.sheet-acts button.main{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.sheet-acts button.mute{background:#fff;color:var(--muted)}
+
+/* ---------- 窄屏 / 手机 ---------- */
 @media (max-width:980px){
+  html,body{height:auto;min-height:100%}
   .wrap{grid-template-columns:minmax(0,1fr);height:auto;overflow:visible}
-  .rep{min-width:520px}
-  .editor{border-right:0;border-bottom:1px solid var(--line);padding-bottom:24px;overflow:visible}
-  .preview{overflow:visible;padding-bottom:60px}
-  .bar{height:auto;padding:10px 14px;flex-wrap:wrap}
+  .rep{min-width:560px}
+  .editor{border-right:0;border-bottom:1px solid var(--line);padding-bottom:28px;overflow:visible}
+  .preview{overflow:visible;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  .bar{height:auto;padding:10px 14px;flex-wrap:wrap;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(13,51,72,.16)}
   .bar-actions{width:100%;justify-content:flex-start}
   .saved{order:-1;width:100%;margin:0 0 4px}
+  .tb-hint{display:block}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  /* 输入框统一 16px：iOS 聚焦才不会自动放大页面 */
+  .input{height:44px;font-size:16px;border-radius:6px}
+  textarea.input{font-size:16px;line-height:1.5;padding:9px 10px}
+  .title-in{height:46px;font-size:16px}
+  .bar{padding:8px 10px;gap:6px;border-bottom-width:2px;display:block}
+  .mark{display:none}
+  .bar h1{font-size:15px}
+  .bar p{display:none}
+  .bar-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin-top:8px}
+  .saved{grid-column:1/-1;order:0;width:auto;margin:0 0 2px;font-size:11px}
+  .btn{width:100%;height:38px;padding:0 4px;justify-content:center;font-size:12px;gap:3px;border-radius:6px;white-space:nowrap}
+  .btn svg{width:13px;height:13px}
+  .editor{padding:12px 10px 28px}
+  .preview{padding:12px 10px 32px}
+  .sec-hd h2{font-size:13.5px}
+  .sec-hd .hint{font-size:11px}
+  .blk{padding:12px;border-radius:6px}
+  .blk-hd{flex-wrap:wrap;gap:8px}
+  .blk-hd .db-sel{flex:1 1 0%;min-width:0;height:40px;font-size:15px}
+  .blk-hd .name{flex:1 1 100%}
+  .blk-hd.hd-cmd .name{flex:1 1 0%;min-width:0}
+  .ppl{font-size:12.5px}
+  .ppl .input{width:62px;height:36px}
+  .blk-ops{margin-left:auto}
+  .icon-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:6px;background:#f7fafc}
+  .icon-btn svg{width:15px;height:15px}
+  .off-row{gap:8px}
+  .off-sel{height:44px;font-size:16px}
+  .chip-wrap{margin-top:10px;gap:6px}
+  .chip{height:36px;font-size:13px;padding:0 12px;border-radius:18px}
+  .st-sel{height:44px;font-size:16px;margin-top:10px}
+  .veh{grid-template-columns:1fr 86px 40px;gap:6px}
+  .veh .desc,.veh .status{font-size:16px}
+  .veh .status{text-align:center;padding:0 4px}
+  .veh-btns{gap:8px}
+  .blk .note{font-size:16px;min-height:44px}
+  .add-veh{flex:1 1 auto;height:38px;font-size:13px}
+  .add{height:46px;font-size:15px;border-radius:6px}
+  .link-grid{grid-template-columns:1fr;gap:12px}
+  .field .input{height:44px}
+  .sum>div{padding:10px}
+  .sum b{font-size:22px}
+  .paper{padding:10px 8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .rep{min-width:620px;font-size:12px}
+  .rep td{height:auto;min-height:24px;padding:4px 4px}
+  .rep td.s1{font-size:17px;padding:8px 4px}
+  .rep td.s2,.rep td.s3,.rep td.s4,.rep td.s6,.rep td.s7{font-size:12px}
+  .rep td.s5{font-size:13px}
+  .foot-note{font-size:11px}
+  .toast{bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:86vw;text-align:center}
+  .fab{
+    display:block;position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;
+    height:42px;padding:0 16px;border:0;border-radius:21px;background:var(--brand);color:#fff;
+    font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+    box-shadow:0 6px 18px rgba(13,51,72,.28);
+  }
+}
+@media (max-width:420px){
+  .bar-actions{gap:4px}
+  .btn{font-size:11.5px;gap:3px;padding:0 3px}
+  .btn svg{width:12px;height:12px}
+  .veh{grid-template-columns:1fr 76px 38px}
+  .rep{min-width:580px}
+}
+@media (hover:none){
+  .icon-btn:hover{background:transparent;color:var(--muted);border-color:transparent}
+  .btn:hover{background:transparent}
+  .btn.ghost:hover{background:transparent;border-color:rgba(255,255,255,.28)}
+  .add-veh:hover,.add:hover{background:transparent}
 }
 
 /* ---------- 打印 ---------- */
 @media print{
   @page{size:A4 portrait;margin:12mm 8mm}
   body{background:#fff}
-  .bar,.editor,.sum,.foot-note,.toast,.empty{display:none !important}
+  .bar,.editor,.sum,.foot-note,.toast,.empty,.fab,.mask,.sheet,.tb-hint{display:none !important}
   .wrap{display:block;height:auto}
   .preview{padding:0;background:#fff;overflow:visible}
-  .paper{border:0;padding:0}
+  .paper{border:0;padding:0;overflow:visible}
+  .rep{min-width:0}
   .rep td{border-color:#000}
   .rep td.s1{font-size:20px}
 }
@@ -252,6 +365,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       <div><b id="sumCars">0</b><span>台车</span></div>
       <div><b id="sumPeople">0</b><span>人</span></div>
     </div>
+    <p class="tb-hint">表格较宽，可左右滑动查看</p>
     <div class="paper" id="paper">
       <table class="rep" id="repTable">
         <colgroup><col style="width:9.7%"><col style="width:15.7%"><col style="width:10.3%"><col style="width:10.2%"><col style="width:24%"><col style="width:15.3%"><col style="width:14.8%"></colgroup>
@@ -266,6 +380,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 <datalist id="vehPool"></datalist>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="fab" id="btnJump" type="button">看表格</button>
 
 <script>(function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -358,13 +473,26 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       put(r, 3, num(blk.people), S.BODY);
       put(r, 6, blk.note, S.BODY);
       merge(r, 1, end, 1); merge(r, 2, end, 2); merge(r, 3, end, 3); merge(r, 6, end, 6);
+      // 先按“每行放得下一辆车”算行高
+      var hs = [], total = 0;
       for (var i = 0; i < n; i++) {
         var v = vs[i] || {};
-        put(r + i, 4, v.desc, S.VEH);
-        put(r + i, 5, v.status, S.BODY);
-        setH(r + i, Math.max(22, lineH(v.desc, WIDTHS[4], 14), lineH(v.status, WIDTHS[5], 12)));
+        var h = Math.max(22, lineH(v.desc, WIDTHS[4], 14), lineH(v.status, WIDTHS[5], 12));
+        hs.push(h);
+        total += h;
       }
-      setH(r, Math.max(R(r).h || 0, lineH(blk.note, WIDTHS[6], 12), lineH(blk.name, WIDTHS[1], 12)));
+      // 备注/名称是跨行合并格，整块高度不够就会被裁字：把差额平摊到每行
+      var need = Math.max(lineH(blk.note, WIDTHS[6], 12), lineH(blk.name, WIDTHS[1], 12), 22) + 6;
+      if (need > total) {
+        var extra = (need - total) / n;
+        for (i = 0; i < n; i++) hs[i] += extra;
+      }
+      for (i = 0; i < n; i++) {
+        var vv = vs[i] || {};
+        put(r + i, 4, vv.desc, S.VEH);
+        put(r + i, 5, vv.status, S.BODY);
+        setH(r + i, hs[i]);
+      }
       return end;
     }
 
@@ -431,6 +559,15 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     setH(r + 2, Math.max(22, lineH(L.other, WIDTHS[5] + WIDTHS[6], 12)));
 
     var maxRow = r + 2;
+    // 补满矩形：每行 7 格都显式带边框样式，避免手机查看器把缺格的行错位、边框变虚/浅灰
+    for (var fr = 1; fr <= maxRow; fr++) {
+      var frow = rows[fr];
+      if (!frow) continue;
+      if (!Object.keys(frow.cells).length) continue;   // 故意留白的间隔行保持空白
+      for (var fc = 0; fc < WIDTHS.length; fc++) {
+        if (!frow.cells[fc]) frow.cells[fc] = { v: '', s: S.BODY };
+      }
+    }
     return { rows: rows, merges: merges, maxRow: maxRow, widths: WIDTHS };
   }
 
@@ -558,7 +695,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     out.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">');
     out.push('<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
     out.push('<dimension ref="A1:G' + grid.maxRow + '"/>');
-    out.push('<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews>');
+    out.push('<sheetViews><sheetView tabSelected="1" showGridLines="0" workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews>');
     out.push('<sheetFormatPr defaultRowHeight="22"/>');
     out.push('<cols>');
     grid.widths.forEach(function (w, i) {
@@ -651,6 +788,34 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
   var ORG = {"端州大队":{"stations":[{"name":"端州路消防救援站","vehicles":["粤X7112应急 压缩空气泡沫车","粤X7042应急（泡沫水罐消防车）","粤X7049应急（抢险救援消防车）","粤X7124应急（泡沫消防车）"],"officers":[{"name":"马轶铭","phone":"18820523119"},{"name":"曹世良","phone":"13527055119"},{"name":"吴智威","phone":"18211414800"},{"name":"陈剑琦","phone":"15766071119"}]},{"name":"锦河路消防救援站","vehicles":["粤X7115应急 （压缩泡沫消防车）","粤X7110应急 （泡沫水罐消防车）","粤X7860应急 （抢险救援消防车）","粤X7054应急 （泡沫水罐消防车）","粤X7073应急 （举高喷射消防车）","粤X8355应急 （登高平台消防车）","粤X8895应急 （泡沫水罐消防车）","粤X7081应急 （抢险救援消防车）","粤X7091应急 （压缩泡沫消防车）"],"officers":[{"name":"梁丰","phone":"13242616753"},{"name":"刘洪强","phone":"15986921746"},{"name":"伍耀机","phone":"13534936002"},{"name":"梁焕坚","phone":"13760097502"}]},{"name":"端州区城西专职队","vehicles":["粤X7127应急（泡沫水罐消防车）","粤X7113应急（泡沫水罐消防车）"],"officers":[{"name":"黎洪坚","phone":"13435813450"},{"name":"常红伟","phone":"18218199721"}]},{"name":"黄岗街道专职队","vehicles":["粤H67572 （泡沫消防车）"],"officers":[{"name":"冼见忠","phone":"13527054983"},{"name":"梁肇才","phone":"15986933395"}]}]},"鼎湖大队":{"stations":[{"name":"鼎湖大道消防站","vehicles":["粤X8354应急 55米登高平台消防车","粤X7691应急 8吨泡沫水罐消防车","粤X7111应急 压缩空气泡沫消防车","粤X8344应急 抢险救援消防车","粤X7052应急 12吨泡沫水罐消防车","粤X7070应急 供气照明消防车"],"officers":[{"name":"陈广","phone":"15813966198"},{"name":"叶文豪","phone":"15819321403"},{"name":"罗新权","phone":"18207584107"},{"name":"甘日成","phone":"15088184194"},{"name":"林钟涛","phone":"17688089594"}]},{"name":"沙浦专职队","vehicles":["粤H32781 3吨水罐消防车"],"officers":[{"name":"陈德乐","phone":"18126552362"},{"name":"李杰能","phone":"13556523556"}]},{"name":"凤凰专职队","vehicles":["粤H59167 3吨水罐消防车"],"officers":[{"name":"罗国华","phone":"15608861793"},{"name":"张熙文","phone":"13059385670"}]},{"name":"永泰路专职队","vehicles":["粤HZJ999 3吨水罐消防车"],"officers":[{"name":"何文华","phone":"13822667657"}]},{"name":"新区消防救援站","vehicles":["粤X7960应急 12吨泡沫水罐消防车","粤X7093应急 抢险救援消防车","粤X8356应急 远程供水系统泵浦车","粤X8357应急 远程供水系统水带铺设车"],"officers":[{"name":"刘宇祥","phone":"13318117113"},{"name":"赵生林","phone":"15098201001"},{"name":"秦付军","phone":"13929867119"},{"name":"万文强","phone":"13691916451"}]},{"name":"莲花专职队","vehicles":["粤X7097应急 8吨泡沫水罐消防车","粤H52129 3吨水罐消防车"],"officers":[{"name":"刘建","phone":"17688582119"},{"name":"邓琪峰","phone":"18718449402"}]},{"name":"坑口专职队","vehicles":["粤X7123应急 8吨泡沫水罐消防车","粤X7077应急 8吨泡沫水罐消防车"],"officers":[{"name":"冼树阳","phone":"13106907949"},{"name":"黄天允","phone":"13672356793"}]},{"name":"永安专职队","vehicles":["粤X7122应急 6吨泡沫水罐消防车","粤X7106应急 供水消防车","粤H78622 3.8吨水罐消防车"],"officers":[{"name":"莫楚林","phone":"13580649966"},{"name":"秦震震","phone":"13602996119"},{"name":"黄似波","phone":"14718492215"}]}]},"四会大队":{"stations":[{"name":"四会东城站","vehicles":["粤X7092应急抢险救援车","粤H51003城市多功能消防车","粤X7135应急水罐泡沫车","粤X7071应急水罐泡沫车（十八吨）","粤X8894应急抢险救援车","粤H50205登高平台车（54米）","粤X7041应急水罐泡沫车（十二吨）","粤X8893应急保障车","粤X7689应急水带敷设车"],"officers":[{"name":"吴昌兵","phone":"15820379719"},{"name":"陈澧平","phone":"13923960283"},{"name":"曹震威","phone":"13549942089"},{"name":"蓝跃聪","phone":"13928795119"},{"name":"成旺","phone":"18675476119"}]},{"name":"城北专职队","vehicles":["粤X7687应急水罐泡沫车","粤X7090应急水罐车","粤X8900应急水罐泡沫车"],"officers":[{"name":"梁恒天","phone":"13426930547"},{"name":"罗志雄","phone":"13143748119"}]},{"name":"大沙专职队","vehicles":["粤H62788（水罐泡沫车）","粤X8899应急（水罐泡沫车）","粤X7688应急（水罐泡沫车）"],"officers":[{"name":"叶嘉盛","phone":"17322380015"},{"name":"何晃志","phone":"13030236334"}]},{"name":"创兴路站","vehicles":["粤HL9283（水罐泡沫联用消防车）","粤H76117（水罐泡沫消防车）","粤X7686应急（水罐泡沫消防车）","粤X7136应急（举高喷射消防车）"],"officers":[{"name":"陈成洲","phone":"13928795119"},{"name":"赖振杰","phone":"18707584507"}]},{"name":"建设路站","vehicles":["粤H69090水罐消防车"],"officers":[{"name":"冯成锟","phone":"15819297035"},{"name":"冼伟东","phone":"19227812568"}]},{"name":"龙甫专职队","vehicles":["粤H93932水罐消防车","粤H59120水罐消防车"],"officers":[{"name":"叶国维","phone":"15014454345"},{"name":"陆军霖","phone":"17876877695"},{"name":"叶洪杰","phone":"18813733642"}]},{"name":"地豆专职队","vehicles":["粤HL3719水罐消防车","粤BHJ630水罐消防车","粤H90X50水罐消防车"],"officers":[{"name":"练亦锋","phone":"13726317910"},{"name":"赖卫南","phone":"13413890173"}]},{"name":"石狗专职队","vehicles":["粤H6I09I水罐消防车"],"officers":[{"name":"陈荣江","phone":"18316148591"},{"name":"程火强","phone":"15768061146"}]},{"name":"迳口专职队","vehicles":["粤BJH271水罐消防车","粤H68973水罐消防车"],"officers":[{"name":"潘纪上","phone":"13229437201"}]},{"name":"威整专职队","vehicles":["粤H71615水罐消防车"],"officers":[{"name":"钟文杰","phone":"13923095943"}]},{"name":"黄田专职队","vehicles":["粤H73680水罐消防车"],"officers":[{"name":"许佰亮","phone":"13922635507"},{"name":"温建文","phone":"15768689197"}]},{"name":"罗源专职队","vehicles":["粤H92567水罐消防车"],"officers":[{"name":"曾浩文","phone":"13580643481"}]}]},"高新大队":{"stations":[{"name":"文德街消防站","vehicles":["粤X7117应急 泡沫消防车","粤X8346应急 抢险救援消防车","粤X7690应急 18吨泡沫消防车","粤X7104应急 远程供水车","粤X8901应急 泡沫消防车","粤X7055应急 举高喷射消防车","粤X8902应急 防化洗消消防车","粤X7069应急 压缩空气泡沫消防车"],"officers":[{"name":"陈熙贤","phone":"17687110119"},{"name":"李宝健","phone":"15768689119"},{"name":"肖泽南","phone":"18578554119"}]},{"name":"第一专职队","vehicles":["粤X8349应急 泡沫消防车","粤X7060应急 登高平台消防车","粤X7080应急 抢险救援消防车","粤X8348应急 泡沫消防车"],"officers":[{"name":"刘辉彬","phone":"13827529469"},{"name":"陈豪华","phone":"15119866276"},{"name":"王冰","phone":"18820360405"},{"name":"张恩良","phone":"18126659863"},{"name":"林校安","phone":"13425283329"}]},{"name":"古塘专职队","vehicles":["粤X8350应急 泡沫消防车","粤X7085应急 供气消防车","粤X7088应急 压缩空气泡沫消防车","粤X7066应急 举高喷射消防车","粤X8347应急 泡沫消防车"],"officers":[{"name":"梁嘉伟","phone":"18319008284"},{"name":"李镔","phone":"18575842696"},{"name":"梁财万","phone":"15876609259"},{"name":"黄毅","phone":"13822679696"},{"name":"陆景亮","phone":"18125287135"}]}]},"封开大队":{"stations":[{"name":"状元路消防站","vehicles":["粤X7050应急 抢险救援消防车","粤X7100应急 水罐泡沫消防车","粤X7131应急 水罐泡沫消防车","粤X7118应急 水罐泡沫消防车","粤X7101应急 水罐泡沫消防车","粤X7086应急 登高平台消防车","粤X8358应急 举高喷射消防车"],"officers":[{"name":"林楚州","phone":"13695175720"},{"name":"黄嘉浩","phone":"18026136354"},{"name":"侯霖","phone":"18607585033"}]},{"name":"南丰专职队","vehicles":["粤H05795水罐消防车","粤H16050 水罐消防车","粤H 33213水罐消防车","粤X7095应急 水罐泡沫消防车","粤H66717水罐消防车"],"officers":[{"name":"马哲","phone":"19875836119"},{"name":"廖培金","phone":"13360268080"},{"name":"褥云彬","phone":"18319357676"},{"name":"韦树华","phone":"17728599365"}]},{"name":"河儿口专职队","vehicles":["粤H20920水罐消防车"],"officers":[{"name":"植杰森","phone":"18407581180"},{"name":"吴林雄","phone":"13560908043"}]},{"name":"长安专职队","vehicles":["粤H88911 水罐消防车","粤H57657 水罐消防车"],"officers":[{"name":"覃荣强","phone":"18818446862"},{"name":"苏石明","phone":"13435253108"}]},{"name":"都平专职队","vehicles":["粤H72355 水罐消防车","粤H00018 水罐消防车"],"officers":[{"name":"黎振鹏","phone":"18027855361"},{"name":"李演洋","phone":"15766255500"}]},{"name":"罗董专职队","vehicles":["粤H62636水罐消防车"],"officers":[{"name":"吕丽勇","phone":"13229001761"},{"name":"陈文泃","phone":"15915067841"}]},{"name":"江口专职队","vehicles":["粤H17793水罐泡沫消防车","粤H12012水罐消防车"],"officers":[{"name":"陈霄峰","phone":"15219783817"},{"name":"刘坤成","phone":"16626670119"}]},{"name":"大洲专职队","vehicles":["粤H77173水罐消防车"],"officers":[{"name":"卢泽平","phone":"13560931766"},{"name":"莫彬泉","phone":"13929853205"}]},{"name":"平凤专职队","vehicles":["粤H12270水罐泡沫消防车"],"officers":[{"name":"黄逸飞","phone":"13751681883"},{"name":"李发民","phone":"19812038729"}]},{"name":"渔涝专职队","vehicles":["粤H05061水罐消防车"],"officers":[{"name":"孔令锵","phone":"13556585317"},{"name":"卢献平","phone":"15766259559"}]}]},"广宁大队":{"stations":[{"name":"南街消防站","vehicles":["粤X7083应急 抢险救援消防车","粤X7103应急 泡沫消防车","粤X7132应急 泡沫消防车","粤X7537应急 泡沫消防车","粤X8353应急 泡沫消防车","粤HN1832 水罐消防车","粤HN1636 水罐消防车","粤X8892应急 水罐消防车","粤X7108应急 压缩空气泡沫消防车","粤X7859应急 举高喷射消防车","粤X5899应急 举高喷射消防车","粤X7058应急 登高平台消防车"],"officers":[{"name":"盛权","phone":"18318239423"},{"name":"李佐军","phone":"13229025118"},{"name":"孔令培","phone":"18312165862"},{"name":"郑儒章","phone":"18675471197"},{"name":"黎钊明","phone":"13172613119"}]},{"name":"宾亨专职队","vehicles":["粤X7096应急 泡沫消防车","粤HN3033 泡沫消防车","粤HN1818 水罐消防车"],"officers":[{"name":"黄天海","phone":"13435837890"},{"name":"黄叠佩","phone":"16607584578"}]},{"name":"江屯专职队","vehicles":["粤X7098应急 泡沫消防车","粤HP1113 泡沫消防车","粤HN9503 泡沫消防车"],"officers":[{"name":"岑健宇","phone":"18707589521"},{"name":"陈住文","phone":"13415768832"},{"name":"欧有浩","phone":"15766317550"}]},{"name":"古水专职队","vehicles":["粤X7072应急 水罐消防车","粤HN0993 水罐消防车"],"officers":[{"name":"欧安荣","phone":"18138599226"},{"name":"卢致充","phone":"17819602053"}]},{"name":"五和专职队","vehicles":["粤HN1166 水罐消防车","粤HN0770 水罐消防车"],"officers":[{"name":"冯慧敏","phone":"13827711335"},{"name":"卢子江","phone":"15685401219"}]},{"name":"横山专职队","vehicles":["粤HP7110 沫消防车"],"officers":[{"name":"梁承豪","phone":"13169352002"},{"name":"吴子桐","phone":"18627290809"}]},{"name":"排沙专职队","vehicles":["粤HP7191 水罐消防车"],"officers":[{"name":"冯建华","phone":"15975292555"},{"name":"卢太平","phone":"17665635065"}]},{"name":"洲仔专职队","vehicles":["粤HP7119 水罐消防车"],"officers":[{"name":"孔达荣","phone":"13580635095"},{"name":"陈裕传","phone":"13902368151"}]},{"name":"石咀专职队","vehicles":["粤HP5519 水罐消防车"],"officers":[{"name":"苏锐宏","phone":"15119851630"},{"name":"徐家创","phone":"18178262570"}]},{"name":"木格专职队","vehicles":["粤HN9500 水罐消防车"],"officers":[{"name":"苏光耀","phone":"19529651128"},{"name":"薛炜铿","phone":"13025595963"}]},{"name":"赤坑专职队","vehicles":["粤HP9119 水罐消防车"],"officers":[{"name":"王洋","phone":"18062807573"},{"name":"张燚滨","phone":"13413820296"}]},{"name":"北市专职队","vehicles":["粤HN9596 水罐消防车"],"officers":[{"name":"冯国远","phone":"18219133703"}]},{"name":"潭布专职队","vehicles":["粤HN1552 水罐消防车"],"officers":[{"name":"黄先榆","phone":"13169991687"}]},{"name":"坑口专职队","vehicles":["粤HP6008 泡沫消防车"],"officers":[{"name":"薛诗敏","phone":"13829334558"}]},{"name":"螺岗专职队","vehicles":["粤HP9722 水罐消防车"],"officers":[{"name":"高庆国","phone":"18666765446"}]}]},"德庆大队":{"stations":[{"name":"香山大道消防站","vehicles":["粤X7129 水罐泡沫消防车","粤X7075 抢险救援消防车","粤X7079 水罐泡沫消防车","粤X8897 高喷消防车","粤X8898 多功能主战车","粤H06330 水域消防救援车","粤X7047 指挥消防车"],"officers":[{"name":"王凯","phone":"13229045302"},{"name":"赖俊宏","phone":"13824637119"},{"name":"卢泽雄","phone":"18575833585"},{"name":"冯荣江","phone":"13413894673"}]},{"name":"播植专职队","vehicles":["粤X7130应急 水罐泡沫消防车","粤H50730 水罐消防车","粤H99009 水罐泡沫消防车"],"officers":[{"name":"梁植辉","phone":"13760054007"},{"name":"陈华升","phone":"18818443753"}]},{"name":"凤村专职队","vehicles":["粤X7051应急 水罐消防车","粤H29727 水罐消防车"],"officers":[{"name":"刘冰","phone":"13822666452"},{"name":"李锡强","phone":"13129712891"}]},{"name":"莫村专职队","vehicles":["粤X7063应急 水罐消防车","粤H58620 水罐消防车"],"officers":[{"name":"全杰荣","phone":"13822669958"}]},{"name":"新圩专职队","vehicles":["粤X7128应急水罐泡沫消防车","粤H82790水罐消防车"],"officers":[{"name":"陈浩良","phone":"13822660545"},{"name":"何铁渝","phone":"18719003669"}]},{"name":"悦城专职队","vehicles":["粤X7062泡沫水罐消防车","粤H88235水罐消防车","粤H90090水罐消防车"],"officers":[{"name":"张家宝","phone":"13717241414"},{"name":"梁德华","phone":"18102579717"}]},{"name":"官圩专职队","vehicles":["粤H08828泡沫水罐消防车","粤H36575水罐消防车"],"officers":[{"name":"梁嘉豪","phone":"15363348773"},{"name":"莫浩成","phone":"18023610500"}]},{"name":"马圩专职队","vehicles":["粤X7048应急水罐泡沫消防车","粤H23553泡沫水罐消防车","粤H01698水罐消防车"],"officers":[{"name":"伍国灿","phone":"13672395733"},{"name":"张昭龙","phone":"15975269008"}]}]},"怀集大队":{"stations":[{"name":"青云路消防站","vehicles":["粤X7044应急 抢险救援消防车","粤X7116应急 泡沫消防车","粤X7134应急 泡沫消防车","粤X7536应急 泡沫消防车","粤X7133应急 泡沫消防车","粤X7059应急 登高平台消防车（拟报废）","粤X7105应急 登高平台消防车"],"officers":[{"name":"朱炜鹏","phone":"15819294470"},{"name":"卢科华","phone":"13229046609"},{"name":"辛忠发","phone":"18316826179"},{"name":"王红亮","phone":"13824618119"},{"name":"王放浩","phone":"18024188715"}]},{"name":"城南专职队","vehicles":["粤H81562 水罐泡沫消防车（2吨水、0.9吨泡沫）小型消防车","粤HY5115 水罐消防车(2吨水)小型消防车"],"officers":[{"name":"徐汇荣","phone":"13827562207"}]},{"name":"梁村专职队","vehicles":["粤H99633 水罐消防车"],"officers":[{"name":"李华盛","phone":"13413828918"}]},{"name":"坳仔专职队","vehicles":["粤H16500 泡沫消防车"],"officers":[{"name":"何树家","phone":"13202621790"}]},{"name":"蓝钟专职队","vehicles":["粤H67307 水罐消防车"],"officers":[{"name":"文俊杰","phone":"13129733037"}]},{"name":"中洲专职队","vehicles":["粤H59835 水罐消防车","粤HX1112 水罐消防车"],"officers":[{"name":"蔡崇术","phone":"13049222798"}]},{"name":"马宁专职队","vehicles":["粤H22006 水罐消防车"],"officers":[{"name":"梁世如","phone":"16620360679"}]},{"name":"甘洒专职队","vehicles":["粤H55959 水罐消防车"],"officers":[{"name":"陈昱秀","phone":"15119817843"}]},{"name":"凤岗专职队","vehicles":["粤H50581 水罐泡沫消防车"],"officers":[{"name":"谭海杰","phone":"13104973273"}]},{"name":"连麦专职队","vehicles":["粤H73212 泡沫水罐车"],"officers":[{"name":"钱泞华","phone":"18312121409"}]},{"name":"诗洞专职队","vehicles":["粤H89056 水罐消防车"],"officers":[{"name":"莫本基","phone":"13450194259"}]},{"name":"洽水专职队","vehicles":["粤HX1151 水罐消防车","粤H57608 水罐消防车"],"officers":[{"name":"刘沐坤","phone":"13229040119"}]},{"name":"大岗专职队","vehicles":["粤H53675 泡沫消防车"],"officers":[{"name":"黄永浩","phone":"19927033552"}]},{"name":"冷坑专职队","vehicles":["粤H32326 水罐泡沫消防车","粤HX0809 水罐消防车","粤HY7965 水罐消防车","粤H73988 水罐消防车"],"officers":[{"name":"李威超","phone":"13556501242"}]},{"name":"岗坪专职队","vehicles":["粤HY0388 水罐消防车"],"officers":[{"name":"莫小伟","phone":"13229000703"}]},{"name":"桥头专职队","vehicles":["粤H87832 水罐消防车"],"officers":[{"name":"欧焕辉","phone":"13435825119"}]}]},"高要大队":{"stations":[{"name":"新塘路消防站","vehicles":["粤X8345应急 抢险救援消防车","粤X7125应急 水罐泡沫消防车","粤X8352应急 水罐泡沫消防车","粤X7099应急 举高喷射消防车","粤X8887应急 泵浦消防车","粤X7102应急 登高平台消防车"],"officers":[{"name":"李朝明","phone":"13929817106"},{"name":"华思润","phone":"13679597119"},{"name":"段波","phone":"13602950119"},{"name":"李岳霖","phone":"13311500450"},{"name":"梁炜豪","phone":"13534930041"},{"name":"谭铭彬","phone":"13426956435"}]},{"name":"南岸小型站","vehicles":["粤X8890应急 水带敷设消防车","粤X8889应急 水罐消防车"],"officers":[{"name":"吴志健","phone":"18179775387"},{"name":"潘英强","phone":"15580844597"}]},{"name":"金利专职队","vehicles":["粤H63312 水罐消防车","粤X7685应急 水罐泡沫消防车","粤X8890应急 水罐消防车"],"officers":[{"name":"陈旭","phone":"13450156580"},{"name":"李志冰","phone":"1519812203"},{"name":"陈健基","phone":"19927095119"}]},{"name":"蚬岗专职队","vehicles":["粤BJF765 水罐消防车","粤H38212 水罐消防车"],"officers":[{"name":"李锐","phone":"13672378880"},{"name":"梁城滔","phone":"13413801341"}]},{"name":"白土专职队","vehicles":["粤X7126应急 水罐泡沫消防车","粤H69119 水罐消防车"],"officers":[{"name":"莫如锐","phone":"14718512182"},{"name":"慕容健棚","phone":"18198962690"}]},{"name":"金渡专职队","vehicles":["粤BHQ203 水罐消防车"],"officers":[{"name":"伍敬余","phone":"13760087380"},{"name":"陈梓源","phone":"13202520476"}]},{"name":"回龙专职队","vehicles":["粤H17397 水罐消防车"],"officers":[{"name":"唐佳","phone":"13377587746"},{"name":"张嘉荣","phone":"17507663421"}]},{"name":"蛟塘专职队","vehicles":["粤BHY217 水罐消防车"],"officers":[{"name":"陈少恒","phone":"17786802737"},{"name":"孔佑柱","phone":"13025592096"}]},{"name":"莲塘专职队","vehicles":["粤H61323 水罐消防车","粤H75970 水罐消防车"],"officers":[{"name":"何佳","phone":"15119906889"},{"name":"麦耀文","phone":"15875823565"}]},{"name":"白诸专职队","vehicles":["粤HO5065 水罐消防车"],"officers":[{"name":"莫子豪","phone":"13030241267"},{"name":"麦永鹏","phone":"18023768525"}]},{"name":"新桥专职队","vehicles":["粤H13322 水罐消防车"],"officers":[{"name":"冼锦锋","phone":"13760040813"},{"name":"何创燃","phone":"18218662661"}]},{"name":"大湾专职队","vehicles":["粤H65636 水罐泡沫消防车","粤H17727 水罐消防车"],"officers":[{"name":"邓财庆","phone":"13202647847"},{"name":"陈宇航","phone":"13074481930"}]},{"name":"活道专职队","vehicles":["粤H67707 水罐消防车","粤H05875 水罐泡沫消防车"],"officers":[{"name":"黎润华","phone":"13727212484"},{"name":"孙家铭","phone":"18119195195"}]},{"name":"小湘专职队","vehicles":["粤HO7050 水罐消防车"],"officers":[{"name":"梁家成","phone":"13353020506"},{"name":"黎炳耀","phone":"15113682591"}]},{"name":"禄步专职队","vehicles":["粤X8891应急 水罐消防车","粤HG6231 水罐消防车"],"officers":[{"name":"李润生","phone":"18319001637"},{"name":"林锦豪","phone":"19260418231"}]},{"name":"河台专职队","vehicles":["粤H55066 水罐消防车"],"officers":[{"name":"周绍礼","phone":"13432460228"},{"name":"陈镜光","phone":"13226782848"}]},{"name":"乐城专职队","vehicles":["粤BHS656 水罐消防车"],"officers":[{"name":"陈镇东","phone":"13104970208"},{"name":"甘荣昌","phone":"15768069692"}]}]},"特勤站":{"stations":[{"name":"特勤站","vehicles":["粤X7064应急（泡沫干粉联用车）","粤X7068应急（抢险车）","粤X7121应急（高层供水车）","粤X7137应急（十八吨供水车）","粤X7119应急（举高喷射车）","粤X7534应急（登高平台车）","粤X7078应急（防化车）","粤X7040应急（全地形车）","粤X7082应急（排烟车）","粤X7109应急（装备运输车）","粤X8341应急（厢式装备运输车）","粤X7074应急（泵浦车）","粤X7076应急（水带铺设车）"],"officers":[{"name":"张磊","phone":"13929889119"},{"name":"吕相杰","phone":"13827502119"},{"name":"伍智","phone":"13822611865"},{"name":"陈杰","phone":"18818500111"},{"name":"黄光德","phone":"18666772931"}]}]}};
   var DADUI_LIST = Object.keys(ORG);
 
+  /* ---------------- 大队全勤指挥组（车牌 + 干部） ---------------- */
+  var COMMAND_ORG = {
+    '端州大队': {
+      plates: ['粤H05767', '粤HKH121'],
+      officers: [
+        { name: '瞿千力', phone: '13827593909' },
+        { name: '洪裕旺', phone: '13824614620' },
+        { name: '陈恒贤', phone: '13922636119' },
+        { name: '喻航', phone: '13560906119' }
+      ]
+    }
+  };
+  function cmdInfo(dui) { return COMMAND_ORG[dui] || { plates: [], officers: [] }; }
+  function cmdOfficerLine(o) { return '带队干部：' + o.name + (o.phone ? ' ' + o.phone : ''); }
+  function commandBlock(dui) {
+    dui = dui || DADUI_LIST[0];
+    var info = cmdInfo(dui);
+    return {
+      dadui: dui,
+      name: dui + '全勤指挥组',
+      people: info.officers.length ? String(info.officers.length) : '',
+      note: info.officers.map(cmdOfficerLine).join('\n'),
+      vehicles: info.plates.length
+        ? info.plates.map(function (d) { return { desc: d, status: '到场' }; })
+        : [{ desc: '', status: '到场' }]
+    };
+  }
+
   var LS_DATA = 'powerReport.data.v2';
   var store = (function () {
     try {
@@ -665,10 +830,11 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
   }
   function blankData(dadui) {
     return {
+      ver: 4,
       lastDadui: dadui || DADUI_LIST[0],
       title: '肇庆支队力量调派情况统计表',
       teams: [blankBlock('', '', dadui || DADUI_LIST[0])],
-      command: { name: '指挥组', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] },
+      command: commandBlock(dadui || DADUI_LIST[0]),
       staff: { name: '全勤指挥部', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] },
       others: [],
       linkage: { digger: { count: '', status: '' }, loader: { count: '', status: '' }, other: '' }
@@ -696,6 +862,16 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       if (!b.dadui || !ORG[b.dadui]) b.dadui = d.lastDadui;
       if (!b.vehicles || !b.vehicles.length) b.vehicles = [{ desc: '', status: '到场' }];
     });
+    // 老草稿里的指挥组没有大队字段：按新规则重建（带出该大队车牌与干部）
+    if (!d.command || !d.command.dadui) d.command = commandBlock(d.lastDadui || DADUI_LIST[0]);
+    if (!d.staff) d.staff = { name: '全勤指挥部', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] };
+    // 版本升级：老草稿里写死的"指挥车/中巴指挥车"等车牌统一清掉，指挥组按大队数据重建
+    if (d.ver !== 4) {
+      d.command = commandBlock(d.command.dadui || d.lastDadui || DADUI_LIST[0]);
+      d.staff.vehicles = [{ desc: '', status: '到场' }];
+      d.staff.people = d.staff.people || '';
+      d.ver = 4;
+    }
   })();
 
   var $ = function (id) { return document.getElementById(id); };
@@ -841,13 +1017,11 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     opts = opts || {};
     var card = el('div', 'blk');
     var uid = 'b' + (++blockSeq);
+    var isCmd = !!opts.isCommand;
 
-    // 本块的队站 / 车辆候选池（按所属大队单独生成）
-    var stList = null, vhList = null;
-    if (!opts.hideDadui) {
-      stList = document.createElement('datalist');
-      stList.id = 'st_' + uid;
-      document.body.appendChild(stList);
+    // 本块的车辆候选池（队站块按队站生成，指挥组按该大队指挥组车牌生成）
+    var vhList = null;
+    if (!opts.hideDadui || isCmd) {
       vhList = document.createElement('datalist');
       vhList.id = 'vh_' + uid;
       document.body.appendChild(vhList);
@@ -855,7 +1029,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 
     var hd = el('div', 'blk-hd');
 
-    // 所属大队（放在队站块第一行）
+    // 所属大队（放在块的第一行）
     var dbSel = null;
     if (!opts.hideDadui) {
       dbSel = el('select', 'input db-sel');
@@ -863,42 +1037,86 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       DADUI_LIST.forEach(function (k) {
         var o = document.createElement('option');
         o.value = k;
-        o.textContent = k + '（' + ORG[k].stations.length + '个队站）';
+        o.textContent = isCmd ? k : (k + '（' + ORG[k].stations.length + '个队站）');
         dbSel.appendChild(o);
       });
       if (!blk.dadui || !ORG[blk.dadui]) blk.dadui = state.data.lastDadui || DADUI_LIST[0];
       dbSel.value = blk.dadui;
-      dbSel.addEventListener('change', function () {
-        blk.dadui = dbSel.value;
-        state.data.lastDadui = blk.dadui;
-        if (!stationIn(blk.dadui, blk.name)) {
-          blk.name = '';
-          nameIn.value = '';
-          blk.vehicles = [{ desc: '', status: '到场' }];
-          renderVehs(false);
-        }
-        fillStationList();
-        fillVehList();
-        updateOfficers();
-        schedulePreview();
-      });
+      if (isCmd) {
+        dbSel.addEventListener('change', function () {
+          blk.dadui = dbSel.value;
+          state.data.lastDadui = blk.dadui;
+          applyCmdDadui();
+        });
+      } else {
+        dbSel.addEventListener('change', function () {
+          blk.dadui = dbSel.value;
+          state.data.lastDadui = blk.dadui;
+          if (!stationIn(blk.dadui, blk.name)) {
+            blk.name = '';
+            nameIn.value = '';
+            blk.vehicles = [{ desc: '', status: '到场' }];
+            renderVehs(false);
+          }
+          fillStationList();
+          fillVehList();
+          renderVehPick();
+          updateOfficers();
+          schedulePreview();
+        });
+      }
       hd.appendChild(dbSel);
     }
 
-    var nameIn = el('input', 'input name');
+    var stSel = null, nameIn = null;
+
+    nameIn = el('input', 'input name');
     nameIn.type = 'text';
-    nameIn.placeholder = opts.namePlaceholder || '队站名称';
+    nameIn.placeholder = opts.namePlaceholder || '队站名称（手动填写）';
     nameIn.value = blk.name || '';
-    if (stList) nameIn.setAttribute('list', stList.id);
     nameIn.setAttribute('aria-label', '单位名称');
+    nameIn.style.display = isCmd ? '' : 'none';
     nameIn.addEventListener('input', function () {
       blk.name = nameIn.value;
-      updateOfficers();
-      autoLoadVehicles(false);
-      fillVehList();
+      if (!isCmd) {
+        updateOfficers();
+        autoLoadVehicles(false);
+        fillVehList();
+        renderVehPick();
+      }
       schedulePreview();
     });
-    if (!dbSel) hd.appendChild(nameIn);
+
+    if (!opts.hideDadui && !isCmd) {
+      stSel = el('select', 'input st-sel');
+      stSel.setAttribute('aria-label', '队站名称');
+      stSel.addEventListener('change', function () {
+        var v = stSel.value;
+        if (v === '__manual__') {
+          nameIn.style.display = '';
+          nameIn.value = '';
+          blk.name = '';
+          updateOfficers();
+          renderVehPick();
+          schedulePreview();
+          nameIn.focus();
+          return;
+        }
+        nameIn.style.display = 'none';
+        var prev = blk.name;
+        blk.name = v;
+        nameIn.value = v;
+        updateOfficers();
+        fillVehList();
+        renderVehPick();
+        if (v) autoLoadVehicles(v !== prev);
+        schedulePreview();
+      });
+    } else if (opts.hideDadui) {
+      nameIn.style.display = '';
+      hd.classList.add('hd-cmd');
+      hd.appendChild(nameIn);
+    }
 
     if (!opts.hidePeople) {
       var ppl = el('label', 'ppl');
@@ -925,7 +1143,22 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     ops.appendChild(iconBtn(I.trash, '删除此单位', function () { opts.onDelete(); }, true));
     hd.appendChild(ops);
     card.appendChild(hd);
-    if (dbSel) card.appendChild(nameIn);
+    if (stSel) {
+      card.appendChild(stSel);
+      card.appendChild(nameIn);
+    } else if (isCmd) {
+      card.appendChild(nameIn);
+    }
+
+    // 指挥组：干部多选（只列本大队指挥组干部）
+    var chips = null;
+    if (isCmd) {
+      var chipRow = el('div', 'chip-wrap');
+      chipRow.appendChild(el('span', 'off-lab', '指挥组干部（可多选）'));
+      chips = el('div', 'chips');
+      chipRow.appendChild(chips);
+      card.appendChild(chipRow);
+    }
 
     // 干部选择（只列当前队站的干部和电话）
     var offSel = null;
@@ -944,6 +1177,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
         if (!cur) blk.note = '带队干部：' + line;
         else if (cur.indexOf(line) === -1) blk.note = cur + '\n' + line;
         noteIn.value = blk.note;
+        noteIn.dispatchEvent(new Event('input'));
         schedulePreview();
       });
       offRow.appendChild(offSel);
@@ -1009,8 +1243,74 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
         var all = vehs.querySelectorAll('.desc');
         if (all.length) all[all.length - 1].focus();
       }
+      if (typeof renderVehPick === 'function') renderVehPick();
     }
     renderVehs(false);
+
+    // 点选车辆（指挥组=该大队指挥车；队站=本站车辆），手机上比下拉列表好按
+    var vehPick = null, vehPickChips = null, vehPickLab = null;
+    if (!opts.hideDadui || isCmd) {
+      vehPick = el('div', 'chip-wrap');
+      vehPickLab = el('span', 'off-lab', isCmd ? '指挥车辆' : '本站车辆');
+      vehPickChips = el('div', 'chips');
+      vehPick.appendChild(vehPickLab);
+      vehPick.appendChild(vehPickChips);
+      card.appendChild(vehPick);
+    }
+    function shortVeh(d) {
+      var s = String(d || '');
+      var m = s.match(/^[^\s（(]+/);
+      return m ? m[0] : s;
+    }
+    function pickList() {
+      if (isCmd) return cmdInfo(blk.dadui).plates;
+      var st = stationIn(blk.dadui || state.data.lastDadui, blk.name);
+      return st ? st.vehicles : [];
+    }
+    function renderVehPick() {
+      if (!vehPickChips) return;
+      var list = pickList();
+      if (!list.length) { vehPick.style.display = 'none'; return; }
+      vehPick.style.display = '';
+      vehPickLab.textContent = (isCmd ? '指挥组车辆 ' : '本站车辆 ') + list.length + ' 台 · 点一下增删';
+      vehPickChips.innerHTML = '';
+      list.forEach(function (d) {
+        var on = (blk.vehicles || []).some(function (v) { return String(v.desc || '') === d; });
+        var b = el('button', 'chip' + (on ? ' on' : ''), shortVeh(d));
+        b.type = 'button';
+        b.title = d;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          var has = blk.vehicles.some(function (v) { return String(v.desc || '') === d; });
+          if (has) {
+            blk.vehicles = blk.vehicles.filter(function (v) { return String(v.desc || '') !== d; });
+            if (!blk.vehicles.length) blk.vehicles = [{ desc: '', status: '到场' }];
+          } else {
+            var slot = null;
+            for (var i = 0; i < blk.vehicles.length; i++) {
+              if (!String(blk.vehicles[i].desc || '').trim()) { slot = blk.vehicles[i]; break; }
+            }
+            if (slot) { slot.desc = d; if (!String(slot.status || '').trim()) slot.status = '到场'; }
+            else blk.vehicles.push({ desc: d, status: '到场' });
+          }
+          // 按名单顺序重排，免得勾来勾去车牌顺序乱掉
+          (function () {
+            var order = pickList(), picked = [], rest = [];
+            (blk.vehicles || []).forEach(function (v) {
+              var t = String(v.desc || '');
+              if (order.indexOf(t) >= 0) picked.push(v); else rest.push(v);
+            });
+            picked.sort(function (a, b) { return order.indexOf(a.desc) - order.indexOf(b.desc); });
+            blk.vehicles = picked.concat(rest);
+            if (!blk.vehicles.length) blk.vehicles = [{ desc: '', status: '到场' }];
+          })();
+          renderVehs(false);
+          schedulePreview();
+        });
+        vehPickChips.appendChild(b);
+      });
+    }
+    renderVehPick();
 
     var btnRow = el('div', 'veh-btns');
     var addVeh = el('button', 'add-veh', '＋ 车辆');
@@ -1037,8 +1337,65 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     noteIn.placeholder = '备注：带队干部姓名 + 电话（可换行）';
     noteIn.value = blk.note || '';
     noteIn.setAttribute('aria-label', '备注');
-    noteIn.addEventListener('input', function () { blk.note = noteIn.value; schedulePreview(); });
+    // 手机上没有滚动条，内容多了要自己长高，否则看不出还有字
+    function growNote() {
+      noteIn.style.height = 'auto';
+      noteIn.style.height = Math.max(44, noteIn.scrollHeight + 2) + 'px';
+    }
+    noteIn.addEventListener('input', function () { blk.note = noteIn.value; growNote(); schedulePreview(); });
     card.appendChild(noteIn);
+    setTimeout(growNote, 0);
+
+    /* ---- 指挥组专用：干部多选 + 换大队重载车牌 ---- */
+    function noteLines() { return String(blk.note || '').split('\n').filter(function (s) { return s !== ''; }); }
+    function hasNoteLine(line) { return noteLines().indexOf(line) >= 0; }
+    function setNoteLines(lines) {
+      blk.note = lines.join('\n');
+      noteIn.value = blk.note;
+      growNote();
+      schedulePreview();
+    }
+    function renderChips() {
+      if (!chips) return;
+      var list = cmdInfo(blk.dadui).officers;
+      chips.innerHTML = '';
+      if (!list.length) {
+        chips.appendChild(el('span', 'chip-empty', '该大队暂无指挥组干部名单，可直接在下方备注填写'));
+        return;
+      }
+      list.forEach(function (o) {
+        var line = cmdOfficerLine(o);
+        var b = el('button', 'chip' + (hasNoteLine(line) ? ' on' : ''),
+          o.name + (o.phone ? ' ' + o.phone : ''));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', hasNoteLine(line) ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          var lines = noteLines();
+          var idx = lines.indexOf(line);
+          if (idx >= 0) lines.splice(idx, 1);
+          else lines.push(line);
+          setNoteLines(lines);
+          b.className = 'chip' + (idx >= 0 ? '' : ' on');
+          b.setAttribute('aria-pressed', idx >= 0 ? 'false' : 'true');
+        });
+        chips.appendChild(b);
+      });
+    }
+    function applyCmdDadui() {
+      var info = cmdInfo(blk.dadui);
+      blk.name = blk.dadui + '全勤指挥组';
+      nameIn.value = blk.name;
+      blk.people = info.officers.length ? String(info.officers.length) : '';
+      if (pplIn) pplIn.value = blk.people;
+      blk.vehicles = info.plates.length
+        ? info.plates.map(function (d) { return { desc: d, status: '到场' }; })
+        : [{ desc: '', status: '到场' }];
+      renderVehs(false);
+      if (vhList) fillVehList();
+      setNoteLines(info.officers.map(cmdOfficerLine));
+      renderChips();
+    }
+    if (isCmd) renderChips();
 
     function updateOfficers() {
       if (!offSel) return;
@@ -1067,29 +1424,58 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
       offSel.disabled = !(st && st.officers.length);
     }
 
+    function syncStationUI() {
+      if (!stSel) return;
+      var st = stationIn(blk.dadui, blk.name);
+      if (blk.name && st) {
+        stSel.value = blk.name;
+        nameIn.style.display = 'none';
+        nameIn.value = blk.name;
+      } else if (blk.name) {
+        stSel.value = '__manual__';
+        nameIn.style.display = '';
+        nameIn.value = blk.name;
+      } else {
+        stSel.value = '';
+        nameIn.style.display = 'none';
+        nameIn.value = '';
+      }
+    }
+
     function fillStationList() {
-      if (!stList) return;
-      stList.innerHTML = '';
-      group(blk.dadui).stations.forEach(function (s) {
+      if (!stSel) return;
+      stSel.innerHTML = '';
+      var list = group(blk.dadui).stations;
+      var o0 = document.createElement('option');
+      o0.value = '';
+      o0.textContent = '请选择队站（共 ' + list.length + ' 个）';
+      stSel.appendChild(o0);
+      list.forEach(function (s) {
         var o = document.createElement('option');
         o.value = s.name;
-        stList.appendChild(o);
+        o.textContent = s.name;
+        stSel.appendChild(o);
       });
+      var om = document.createElement('option');
+      om.value = '__manual__';
+      om.textContent = '✎ 手动输入其他队站';
+      stSel.appendChild(om);
+      syncStationUI();
     }
 
     function fillVehList() {
       if (!vhList) return;
       var seen = {};
       vhList.innerHTML = '';
-      group(blk.dadui).stations.forEach(function (s) {
-        s.vehicles.forEach(function (d) {
-          if (seen[d]) return;
-          seen[d] = 1;
-          var o = document.createElement('option');
-          o.value = d;
-          vhList.appendChild(o);
-        });
+      // 只列本块自己的车辆：队站块=本站车辆，指挥组=该大队指挥车
+      pickList().forEach(function (d) {
+        if (seen[d]) return;
+        seen[d] = 1;
+        var o = document.createElement('option');
+        o.value = d;
+        vhList.appendChild(o);
       });
+      // 已经填进表格里的内容也留着，免得改字时看不到原值
       (blk.vehicles || []).forEach(function (v) {
         var t = String(v.desc || '').trim();
         if (!t || seen[t]) return;
@@ -1115,6 +1501,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
 
     fillStationList();
     fillVehList();
+    renderVehPick();
     updateOfficers();
     return card;
   }
@@ -1124,7 +1511,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     state.data.teams.forEach(function (t, i) {
       teamList.appendChild(buildBlock(t, {
         showClone: true,
-        namePlaceholder: '队站名称，如：新塘路消防救援站',
+        namePlaceholder: '手动填写队站名称',
         onClone: function (copy) {
           copy.name = copy.name ? copy.name + '（副本）' : '';
           copy.vehicles = [{ desc: '', status: '到场' }];
@@ -1144,18 +1531,47 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     });
   }
 
+  function cleanCmdPlates() {
+    var bad = /指挥车|中巴|前突|指挥组/;
+    ['command', 'staff'].forEach(function (k) {
+      var blk = state.data[k];
+      if (!blk) return;
+      var arr = (blk.vehicles || []).filter(function (v) {
+        return !bad.test(String((v && v.desc) || ''));
+      });
+      if (k === 'command') {
+        var info = cmdInfo(blk.dadui);
+        var hasDesc = arr.some(function (v) { return String(v.desc || '').trim(); });
+        if (!hasDesc) {
+          arr = info.plates.length
+            ? info.plates.map(function (d) { return { desc: d, status: '到场' }; })
+            : [{ desc: '', status: '到场' }];
+        }
+      }
+      blk.vehicles = arr.length ? arr : [{ desc: '', status: '到场' }];
+    });
+  }
+
   function renderCmd() {
     cmdList.innerHTML = '';
+    cleanCmdPlates();
     [['command', '指挥力量'], ['staff', '指挥部']].forEach(function (pair) {
       var blk = state.data[pair[0]];
+      var isCommand = pair[0] === 'command';
       cmdList.appendChild(buildBlock(blk, {
+        isCommand: isCommand,
         hideOfficer: true,
-        hideDadui: true,
-        namePlaceholder: '如：指挥组 / 全勤指挥部',
+        hideDadui: !isCommand,
+        namePlaceholder: isCommand ? 'XX大队全勤指挥组' : '全勤指挥部',
         onDelete: function () {
-          blk.name = ''; blk.people = ''; blk.note = '';
-          blk.vehicles = [{ desc: '', status: '到场' }];
+          if (isCommand) {
+            state.data.command = commandBlock(state.data.lastDadui || DADUI_LIST[0]);
+          } else {
+            blk.name = '全勤指挥部'; blk.people = ''; blk.note = '';
+            blk.vehicles = [{ desc: '', status: '到场' }];
+          }
           renderCmd(); schedulePreview();
+          toast(isCommand ? '已恢复该大队默认指挥组（车牌 + 干部）' : '已清空');
         }
       }));
     });
@@ -1215,15 +1631,86 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     var p = function (n) { return n < 10 ? '0' + n : '' + n; };
     return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
   }
-  function download(blob, name) {
+  /* 手机 / 微信 环境判断 */
+  var IS_TOUCH = (function () {
+    try {
+      if (/Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent)) return true;
+      return navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820;
+    } catch (e) { return false; }
+  })();
+  var IN_WECHAT = /MicroMessenger/i.test(navigator.userAgent);
+
+  /* 底部操作面板 */
+  var sheetMask = null;
+  function closeSheet() {
+    if (!sheetMask) return;
+    var m = sheetMask;
+    var p = m.nextSibling;
+    sheetMask = null;
+    m.classList.remove('on');
+    if (p && p.classList) p.classList.remove('on');
+    setTimeout(function () {
+      if (m.parentNode) m.parentNode.removeChild(m);
+      if (p && p.parentNode) p.parentNode.removeChild(p);
+    }, 240);
+  }
+  function sheet(opt) {
+    closeSheet();
+    var mask = el('div', 'mask');
+    var panel = el('div', 'sheet');
+    panel.appendChild(el('h3', 'sheet-t', opt.title || '提示'));
+    if (opt.text) panel.appendChild(el('p', 'sheet-p', opt.text));
+    var acts = el('div', 'sheet-acts');
+    (opt.actions || []).forEach(function (a) {
+      var b = el('button', a.kind || '', a.label);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        closeSheet();
+        if (a.onClick) setTimeout(a.onClick, 80);
+      });
+      acts.appendChild(b);
+    });
+    var close = el('button', 'mute', '关闭');
+    close.type = 'button';
+    close.addEventListener('click', closeSheet);
+    acts.appendChild(close);
+    panel.appendChild(acts);
+    mask.addEventListener('click', closeSheet);
+    document.body.appendChild(mask);
+    document.body.appendChild(panel);
+    sheetMask = mask;
+    requestAnimationFrame(function () { mask.classList.add('on'); panel.classList.add('on'); });
+  }
+
+  /* 手机优先走系统分享：可“存储到文件”或直接发微信，比下载稳 */
+  function shareFile(blob, name) {
+    try {
+      if (!navigator.canShare || typeof File !== 'function') return false;
+      var file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+      if (!navigator.canShare({ files: [file] })) return false;
+      navigator.share({ files: [file], title: name }).then(function () {
+        toast('已保存 / 已发出');
+      }, function (err) {
+        if (err && err.name === 'AbortError') return;
+        saveBlob(blob, name);
+        toast('已改用浏览器下载');
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  function saveBlob(blob, name) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = name;
+    a.rel = 'noopener';
+    a.style.cssText = 'position:fixed;left:-9999px;top:0';
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 4000);
   }
   function exportXlsx() {
     state.data.title = $('titleIn').value;
@@ -1231,8 +1718,26 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     var bytes = PR.toXlsxBytes(grid, '力量统计表');
     var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var name = '力量调派情况统计_' + stamp() + '.xlsx';
-    download(blob, name);
-    toast('已导出 ' + name);
+
+    if (IS_TOUCH && !IN_WECHAT && shareFile(blob, name)) {
+      return;
+    }
+    saveBlob(blob, name);
+
+    if (IN_WECHAT) {
+      sheet({
+        title: '微信里下载不了 Excel',
+        text: '微信内置浏览器会拦截文件下载。任选一种方式：\n' +
+          '1）点右上角「···」→「在浏览器打开」，再点一次「导出 Excel」；\n' +
+          '2）先复制表格内容，粘贴到 WPS 或微信对话框。',
+        actions: [
+          { label: '复制表格内容（推荐）', kind: 'main', onClick: copyTable },
+          { label: '已在浏览器打开，去导出', kind: 'mute', onClick: function () { toast('再点一次「导出 Excel」即可'); } }
+        ]
+      });
+      return;
+    }
+    toast(IS_TOUCH ? '已生成文件，没看到请到通知栏或「文件」里查' : '已导出 ' + name);
   }
 
   function tableHTML() {
@@ -1249,36 +1754,55 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
   function copyTable() {
     var html = tableHTML();
     var text = buildTextTable();
-    function done() { toast('已复制，可粘贴到 Word / 微信'); }
-    if (navigator.clipboard && window.ClipboardItem) {
+    function done() { toast('已复制，可粘贴到 Word / 微信 / WPS'); }
+    function fail() {
+      sheet({
+        title: '复制没成功',
+        text: '换个方式：点「导出 Excel」保存成文件，或在电脑上用浏览器打开后复制表格。',
+        actions: [{ label: '导出 Excel', kind: 'main', onClick: exportXlsx }]
+      });
+    }
+
+    // 桌面：写富文本，保留表格格式
+    if (!IS_TOUCH && navigator.clipboard && window.ClipboardItem) {
       try {
         var item = new ClipboardItem({
           'text/html': new Blob([html], { type: 'text/html' }),
           'text/plain': new Blob([text], { type: 'text/plain' })
         });
-        navigator.clipboard.write([item]).then(done, fallback);
+        navigator.clipboard.write([item]).then(done, copyText);
         return;
-      } catch (e) { /* 走兜底 */ }
+      } catch (e) { /* 继续走纯文本 */ }
     }
-    fallback();
+    copyText();
 
-    function fallback() {
-      var holder = document.createElement('div');
-      holder.contentEditable = 'true';
-      holder.style.position = 'fixed';
-      holder.style.left = '-9999px';
-      holder.innerHTML = tableHTML();
-      document.body.appendChild(holder);
-      var range = document.createRange();
-      range.selectNodeContents(holder);
-      var sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
+    // 手机：只写纯文本，不碰 contentEditable，避免弹输入法
+    function copyText() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, legacyCopy);
+        return;
+      }
+      legacyCopy();
+    }
+    // 兜底：只读输入框选中复制（readonly 不会唤起键盘）
+    function legacyCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.readOnly = true;
+      ta.setAttribute('inputmode', 'none');
+      ta.setAttribute('aria-hidden', 'true');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;z-index:-1';
+      document.body.appendChild(ta);
       var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      sel.removeAllRanges();
-      document.body.removeChild(holder);
-      if (ok) done(); else toast('复制失败，请用导出 Excel');
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        ok = document.execCommand('copy');
+      } catch (e) { ok = false; }
+      try { ta.blur(); } catch (e) {}
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      if (ok) done(); else fail();
     }
   }
   function buildTextTable() {
@@ -1320,9 +1844,7 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     var d = blankData(dui);
     d.teams = teams;
     d.command.people = 3; d.command.note = '带队领导带队';
-    d.command.vehicles = [{ desc: '前突指挥车1辆', status: '到场' }];
     d.staff.people = 10; d.staff.note = '值班领导带队';
-    d.staff.vehicles = [{ desc: '指挥车', status: '到场' }, { desc: '中巴指挥车', status: '到场' }];
     d.others = [];
     return d;
   }
@@ -1342,8 +1864,8 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     $('addTeam').addEventListener('click', function () {
       state.data.teams.push(blankBlock('', '', state.data.lastDadui));
       renderTeams(); schedulePreview();
-      var names = teamList.querySelectorAll('.name');
-      if (names.length) names[names.length - 1].focus();
+      var cards = teamList.querySelectorAll('.blk');
+      if (cards.length) cards[cards.length - 1].scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
 
     $('addOther').addEventListener('click', function () {
@@ -1354,6 +1876,12 @@ textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
     });
 
     $('btnExport').addEventListener('click', exportXlsx);
+    $('btnJump').addEventListener('click', function () {
+      var t = $('paper');
+      if (!t) return;
+      var y = t.getBoundingClientRect().top + window.pageYOffset - 76;
+      window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' });
+    });
     $('btnCopy').addEventListener('click', copyTable);
     $('btnPrint').addEventListener('click', function () {
       schedulePreview();
